@@ -95,6 +95,29 @@ When feature-driven, derive them from the feature document. Cover at least:
   the names, config keys, routes, error codes and defaults it touches), not
   only the pages the code happens to point at. Released-version migration
   guides and changelogs are historical; list them only to say they stay.
+- **Reuse and new patterns** — for each moving part: what in the codebase
+  already does it or something close, and in which of three states?
+  *Reusable as-is* (a helper, base class, hook, store or category a new
+  caller uses unchanged); *exists but embedded* (the logic lives inside one
+  handler or module, so reuse means a local copy or an extraction that
+  touches its current callers); *nothing exists*. Find the **nearest
+  analogue** for each new surface (the existing route, handler, store or
+  flow most like it in shape: scope, auth path, wire format), not the most
+  prominent one, and check that the analogue really does what it is assumed
+  to do (read the helper, not its name). For each option a decision will
+  offer, ask whether it introduces a new paradigm: a new permission
+  category or configuration layer, a new table or schema, a new credential
+  or authenticator, a new delivery or background mechanism, a new protocol
+  concept, or an extraction that moves security-sensitive or
+  under-validation code onto shared code.
+- **Size** — how big is the work, and how much does each option a decision
+  will offer add to it or take away? Measure against the repository's own
+  merged work, not generic figures. Find two to five merged PRs or merge
+  commits closest in shape to the moving parts: one new primitive, a fix
+  spread across many modules, a cross-cutting change. Record library lines,
+  test lines, total diff and the days between the first and last commit
+  (`git diff --shortstat <merge>^1 <merge>`, with and without `-- <src>` and
+  `-- <tests>`). This is answered from git, usually without an agent.
 
 When question-driven, break the question into independent areas the same
 way, including the documentation question for anything that changes
@@ -143,6 +166,36 @@ files already read. Wait for ALL sub-agents to complete before proceeding.
   where it contradicts it — as facts about the code, not as a verdict on the feature
 - Identify decisions that need to be made
 - For each decision, lay out concrete options with pros and cons
+- Build the reuse map: sort every moving part into reusable as-is, exists
+  but embedded, and nothing exists, with `file:line` evidence. Name the
+  nearest analogue for each new surface. For embedded pieces, set a
+  local copy against an extraction and say what the extraction touches.
+  For each decision, mark the options that add a new paradigm and what it
+  costs (schema, migration, protocol or spec change, security path, new
+  operator step). Where choosing the reusing option changes an acceptance
+  criterion or the feature's scope, list it as a simplification with the
+  AC it touches: that is the owner's call, not a settled fact
+- Estimate the size:
+  - Size each moving part in units of a calibration PR ("about 2× #191"),
+    as a range of library lines. Derive tests from the repository's own
+    test-to-library ratio for that shape of work.
+  - Add the parts up into scopes. At minimum: **lean** (every reusing option
+    and every simplification taken), and **as written** (the feature document
+    as it stands). Add a middle scope when the options naturally split into one.
+  - Give each scope its library lines, test lines, total diff, phases and
+    calendar days.
+  - Say what is not counted: consumer adoption, spec backfill, check tiers.
+  - Say how confident you are. A part with no precedent in the repository
+    leaves the upper bound open; say so rather than invent one.
+  - Then give every option in every decision a **Size** line: the change it
+    makes to the lean baseline, in lines and phases. "None", or "changes the
+    calendar, not the code", are valid answers.
+  - Use size as one input to a Recommendation, beside the evidence. Say
+    when the two agree, and when size breaks a tie the evidence left open.
+    Size never overrides a correctness, security or data-loss finding.
+  - Without a usable history (a new repository, or no merged work of a
+    similar shape), size relatively ("about the size of the reuse map's
+    largest embedded piece") and mark the scale uncalibrated.
 - Do NOT recommend improvements or critique the code - be factual about what exists and what the options are
 
 ### 6. Write the research document
@@ -198,15 +251,56 @@ which success measures are observable today.]
 [One subsection per moving part. Say "none" explicitly when a sweep found no
 page, so the absence is a finding rather than an omission.]
 
+## Reuse and New Patterns
+
+**Nearest analogue:** [the existing route/handler/flow the new work is most
+like, and why: scope, auth path, wire format]
+
+| Need | Existing piece | State | Evidence |
+| --- | --- | --- | --- |
+| [moving part] | [helper, store, hook, category] | reusable as-is / embedded / nothing exists | `path:line` |
+
+For embedded pieces: local copy versus extraction, and what the extraction
+touches. For "nothing exists": the smallest addition and its risk.
+
+**Simplifications that change an AC or the scope** (owner's call):
+- S1. [reusing choice] — avoids [new paradigm]; changes **AC-n** [how]
+
+## Size Estimate
+
+**Method:** [calibrated against the PRs below; lines and calendar days only]
+
+| PR | Shape | Library | Tests | Total | Calendar |
+| --- | --- | --- | --- | --- | --- |
+| #NNN [title] | [one new primitive / spread fix / cross-cutting] | ~n | ~n | ~n | n days, n commits |
+
+| Part | Unit of comparison | Library | Note |
+| --- | --- | --- | --- |
+| [moving part] | ≈ n × #NNN | n–n | [what drives it] |
+
+| Scope | Contents | Library | Tests | Total | Phases | Calendar |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lean | [simplifications and reusing options taken] | | | | | |
+| As written | [the feature document as it stands] | | | | | |
+
+**Not counted:** [consumer adoption, spec backfill, check tiers, ...]
+**Confidence:** [per scope; name the parts with no precedent]
+
 ## Decisions Needed
+
+Each option carries a **Size** line: its change to the lean scope.
 
 ### Decision 1: [Question]
 
 **Options:**
-1. **[Option A]** - [pros/cons with concrete evidence]
+1. **[Option A]** - [pros/cons with concrete evidence; mark "new paradigm:
+   [what]" when the option adds one]
+   - **Size:** [baseline / +n–n library lines, +n phases / none]
 2. **[Option B]** - [pros/cons with concrete evidence]
+   - **Size:** [...]
 
-**Recommendation:** [only if evidence clearly favors one option]
+**Recommendation:** [only if evidence clearly favors one option, or size
+breaks a tie the evidence leaves open; say which]
 
 ### Decision 2: [Question]
 
@@ -225,7 +319,9 @@ page, so the absence is a finding rather than an omission.]
 ### 7. Present findings
 
 Show the user a concise summary with the document path and highlight the key
-decisions that need answers. When feature-driven, also say which open questions
+decisions that need answers, the nearest analogue, the simplifications
+that need the owner's call, and the size of each scope with the options that
+move it most. When feature-driven, also say which open questions
 from the feature document are still unanswered. Then point to the next step:
 
 ```
@@ -248,6 +344,18 @@ Next: /create_plan thoughts/research/YYYY-MM-DD-slug.md
   code do". Do not let the research drift into describing the codebase for its own sake
 - **Do not edit the feature document or the spec** - the feature document is a dated snapshot, and the spec changes only through the commands that own it (a plan's Spec Delta, merged at verification, and after that iterations and bug fixes). A hypothesis the
   code contradicts becomes a finding here and a decision in the plan, not a rewrite there
+- **Prefer the reusing option, and show its price** - new paradigms
+  (categories, layers, tables, credentials, authenticators, delivery
+  mechanisms, shared-code extractions on security paths) are expensive and
+  risky; each one in a decision's options is named as such, so the plan
+  chooses it knowingly. A reuse claim is verified by reading the helper:
+  a shared authenticator, view or classifier that is assumed to do the job
+  but does not is the typical wrong finding
+- **Size from this repository's history, per option** - a scope total
+  alone does not help a decision; the per-option delta does. Calibrate on
+  merged work of the same shape, give ranges, and say what is not counted.
+  Size weighs into a recommendation beside the evidence and never against
+  a correctness or security finding
 - **Write the questions before spawning agents** - an agent with a precise
   question returns evidence; one with a topic returns a tour
 - **Use sub-agents for every question that needs one** - parallel research is faster and saves context; a question answerable from what is already read does not need one

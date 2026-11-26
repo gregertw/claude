@@ -132,8 +132,13 @@ thoughts/specs/sync.md                            how sync behaves today (living
 2. **Research: `/research_codebase`.** Takes the feature document or your
    question, derives research questions from the hypothesis and open questions,
    and fans them out to sub-agents that read the code and the web. Given a plain
-   question instead of a feature document, it investigates that. The output ends
-   with the decisions that need a human before planning can start.
+   question instead of a feature document, it investigates that. It maps what
+   can be reused (as-is, embedded in one place, or missing), names the nearest
+   existing analogue for each new surface, and flags options that would add a
+   new paradigm. It estimates the size of the work from the repository's own
+   merged PRs, as lean and as-written scopes, and gives every decision's
+   options a size delta. The output ends with the decisions that need a human
+   before planning can start.
 3. **Planning: `/create_plan`, then `/update_plan`.** Resolves the decisions
    with the user, agrees the phasing, writes a draft, and then evaluates the
    draft from six angles: architecture, security, scalability, usability,
