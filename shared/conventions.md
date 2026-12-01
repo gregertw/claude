@@ -270,12 +270,45 @@ section gets a one-line pointer to it.
 ## YYYY-MM-DD, after implementation (commit `abc1234`)
 <!-- or: after verification thoughts/verifications/YYYY-MM-DD-slug.md -->
 
-1. **[Category] Short title** — what changed (`path/a.py`, `path/b.tsx`). Why: [one line]. AC: [AC-n added / changed / none]. Spec: [updated / delta amended / none].
+1. **[Category] Short title** — what changed (`path/a.py`, `path/b.tsx`). Why: [one line]. Source: [user / verification path / PR comment or check URL]. AC: [AC-n added / changed / none]. Spec: [updated / delta amended / none].
 ```
 
 Categories: Bug fix, UX refinement, Decision changed, New functionality,
-Verification fix.
+Verification fix, Correction. A Decision changed or Correction entry names
+the record it replaces.
 
 - One entry per change, numbered continuously across batches.
 - An entry takes one to three lines. A change that needs more than that
   belongs in the investigation document or a new plan.
+
+## Autonomous decisions
+
+When a command runs without a user to ask (`/implement_plan_auto`, or any
+command told to proceed on its own judgement), every choice it makes that the
+plan did not make is recorded in the plan's `## Autonomous Decisions`
+section. The section goes after `## Decisions Deferred` and is created on
+the first entry. The plan body may change while the plan is implemented, so
+this is allowed; the section is append-only, like the iterations log.
+
+```markdown
+## Autonomous Decisions
+
+- **AD-1** (2026-12-01, phase 2) — [the decision, as one sentence]. Why: [the
+  reason, and what it trades]. Instead of: [the alternative not taken].
+  Where: [files, tests, commit, iterations entry].
+- **AD-2** (2026-12-01, open) — [a question that needed the user, recorded
+  while running unattended]. Meanwhile: [the conservative option taken].
+- **AD-3** ... [Rejected 2026-12-02 by <who>: <reason>] → replaced by AD-7
+  (iterations entry 14).
+```
+
+- IDs are stable and never reused. A rejected decision keeps its entry,
+  annotated, and points to its replacement (`/iterate_plan`, step 2.5).
+- The PR description and the run's final summary list every entry, with
+  its reasoning, so a reader can accept or reject each one by its ID.
+- What counts as a decision: a deviation from the plan's text, a choice
+  between two readings of it, an acceptance criterion or Spec Delta change,
+  a finding accepted without a fix, a test that pinned old behaviour
+  changed, scope moved to `todo/`, and an environment workaround that
+  shapes the result. Fixing a defect so that the plan's own criteria hold
+  is not one.

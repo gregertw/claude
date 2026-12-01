@@ -132,8 +132,13 @@ thoughts/specs/sync.md                            how sync behaves today (living
 2. **Research: `/research_codebase`.** Takes the feature document or your
    question, derives research questions from the hypothesis and open questions,
    and fans them out to sub-agents that read the code and the web. Given a plain
-   question instead of a feature document, it investigates that. The output ends
-   with the decisions that need a human before planning can start.
+   question instead of a feature document, it investigates that. It maps what
+   can be reused (as-is, embedded in one place, or missing), names the nearest
+   existing analogue for each new surface, and flags options that would add a
+   new paradigm. It estimates the size of the work from the repository's own
+   merged PRs, as lean and as-written scopes, and gives every decision's
+   options a size delta. The output ends with the decisions that need a human
+   before planning can start.
 3. **Planning: `/create_plan`, then `/update_plan`.** Resolves the decisions
    with the user, agrees the phasing, writes a draft, and then evaluates the
    draft from six angles: architecture, security, scalability, usability,
@@ -196,6 +201,26 @@ Three side entries:
   promotes, lands it through a PR, tags, and runs any publish step the
   project's recipe names. It works for apps, libraries, packages, and repos
   with nothing versioned, where the PR is the release.
+
+One umbrella:
+
+- **Unattended: `/implement_plan_auto <plan>`.** Steps 4 and 5, then
+  shipping, as one run, for an approved plan:
+  - It implements, verifies (end to end included) and iterates until clean,
+    in bounded rounds.
+  - It opens the PR with every decision it took in the description, marks
+    it ready, and watches the checks and review comments until the PR is
+    green. It fixes failures, answers comments, and re-triggers flaky
+    checks as the CI policy allows.
+  - When green, it gives you a summary with each decision and its
+    reasoning, and keeps watching.
+  - It never asks about routine choices: it records each one as an `AD-n`
+    in the plan's Autonomous Decisions. A decision you or a reviewer reject
+    goes back through `/iterate_plan`, which replaces it, its tests and its
+    docs together.
+  - It stops to ask only for an approval, a credential, a destructive or
+    outward-facing action outside the PR, or a change to what the plan
+    delivers.
 
 ### Where documents live
 
