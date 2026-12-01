@@ -124,11 +124,55 @@ implementation: does each step exist, and does the edge path end the way the
 feature document said it would? For any path with a UI, do this walk in a real
 browser (step 4.5), not by reading templates.
 
+### 4.4. Decide how to test it end to end, and do it
+
+Unit and integration tests prove the parts. This step asks how the change
+can be exercised the way its users will meet it, and then does that. It runs
+for every plan; only its answer varies. Work through these questions, and
+record each answer in the document's "End-to-End Testing" section:
+
+1. **Who meets this change, and through what?** List the entry points from
+   the plan and the feature document:
+   - a page or screen
+   - an HTTP route or API call
+   - a CLI command
+   - a public function or class, when the project is a package others call
+   - a migration or start-up step
+   - a webhook, another system calling in, or a background job
+
+   Then name the configurations that matter: each database or platform the
+   project supports, fresh data versus data an earlier version left,
+   feature on versus off.
+2. **What runs it for real?** For each entry point, pick the cheapest
+   faithful exercise:
+   - **A page:** step 4.5, in a browser.
+   - **A route:** start the app as the contract's `### App` says and call
+     it, or point to the integration test that does, citing the test.
+   - **A command:** run it against real data: a dry run first when it has
+     one, then the real run.
+   - **A migration:** apply it, roll it back and apply it again, on a
+     database that holds data.
+   - **An upgrade path:** start the new code on data the old code left.
+3. **Do it**, or say why not. A missing service, credential or device is a
+   reason; "the tests cover it" is not one, unless you cite the test that
+   runs the same entry point end to end.
+4. **Compare with a baseline** wherever behaviour must stay unchanged (an
+   upgrade without opting in, a refactor). The same exercise on the previous
+   version is the baseline. Report "same as baseline" or the differences.
+
+A gap here is an issue at the severity of what could break unseen. An entry
+point that nothing exercises end to end is at least Medium when users reach
+it.
+
 ### 4.5. Exercise the UI in a browser
 
-This step runs whether or not there is a feature document. Skip it only when no
-phase touches anything a user sees. A UI change that was never loaded in a
-browser is unverified, whatever the tests say.
+This step runs whether or not there is a feature document. Skip it only when
+no phase touches anything a user sees or reaches through a browser: a page,
+a template, a sign-in or OAuth flow, a redirect, a form or a client-side
+bundle. A server-side change that alters what such a page shows or where it
+leads counts too. A UI change that was never loaded in a browser is
+unverified, whatever the tests say. When you skip, say which of the plan's
+changes you checked against this list.
 
 **What to test.** Derive the pages from the plan, not from a diff: each phase's
 "Changes" list names the routes, views, and components it touched, and the
@@ -221,6 +265,21 @@ that leaves the process. A `run <script>` pin replaces only the external-model
 providers; these two still run. A `none` pin skips all of it. Fold everything into Issues Found with the same
 evidence standard, and record each provider under Automated Check Results.
 
+Start these reviewers at once, in the background, and do steps 3 to 4.5
+while they run; they share no state. Give the outside voice the concurrency
+brief explicitly: two calls of the same operation, a call racing each
+removal or rewrite, and a retry after a fault halfway through. Those are the
+findings a reading of the diff alone tends to miss.
+
+**On a re-run**, scale the reviewers to the delta since the previous
+verification:
+- Run the outside voice on the iteration commits, with the previous
+  findings and the fixes in its brief, and ask whether each fix closed its
+  finding and what it broke.
+- Repeat the code review and the security review only when the delta
+  touches what they cover.
+- Say which reviewers ran under Automated Check Results.
+
 ### 6. Write the verification document
 
 Save to `thoughts/verifications/YYYY-MM-DD-slug.md`:
@@ -239,9 +298,16 @@ Save to `thoughts/verifications/YYYY-MM-DD-slug.md`:
 
 For each check, specify the check, whether it passed or failed and details if fail:
 
-- **Browser QA:** [Ran, provider: X / N/A (no UI phases) / Skipped by project policy / Tool unavailable - findings, if any, by severity]
+- **Browser QA:** [Ran, provider: X / N/A (no phase reaches a browser; checked: ...) / Skipped by project policy / Tool unavailable - findings, if any, by severity]
+- **End to end:** [what ran for real, per entry point, and the baseline compared, or why not]
 - **Second opinion:** [provider: X / Skipped by project policy - findings, if any]
 - [each command in the tier]: [pass/fail, counts]
+
+## End-to-End Testing
+
+| Entry point | Who meets it | Exercised by | Baseline | Result |
+| --- | --- | --- | --- | --- |
+| [page / route / command / API / migration / upgrade / job] | [user, operator, another system] | [browser walk, real call, command run, or the integration test cited] | [previous version, same exercise / n/a] | [pass, same as baseline / differences / not run: why] |
 
 ## Phase Verification
 

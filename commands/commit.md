@@ -33,6 +33,11 @@ mention once that `bash ~/.claude/bin/init-project` sets the project up.
    Proceed?
    ```
 
+   Run by `/implement_plan_auto`, that command's invocation is the
+   confirmation: show the plan as a progress note and go on. The changelog
+   check in step 1 still applies. A file you did not expect in `git status`
+   is a reason to stop, not to stage it.
+
 4. **Execute on confirmation**:
    - Stage specific files with `git add` (never use `-A` or `.`)
    - Create the commit with the agreed message

@@ -69,6 +69,17 @@ form, stated explicitly:]
 - Pushing to an open PR: [re-runs CI / runs nothing]
 - Re-triggering CI: [only the user, never the agent / the agent may, via `<command>`]
 - Local pre-PR gate: `[command, e.g. scripts/review-local.sh, or "none"]`
+- New PRs: [ready for review / draft until <step>]
+- Review bots: [none / `<bot or app name>` comments on open only / on every push]
+
+### Autonomy
+
+Read by `/implement_plan_auto`. Delete the section to keep the defaults.
+
+- Clean when: [no open Medium+ finding users can reach; findings only trusted code or operators can trigger, and Lows, accepted with a reason (default) / no open finding]
+- Verify-and-iterate rounds before stopping: [4 (default) / n]
+- Watch the PR after green: [7 days (default) / until merged / not at all]
+- Always ask before: [the defaults in the command / add: a migration, a dependency upgrade, ...]
 
 ### Tools
 

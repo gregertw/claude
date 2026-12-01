@@ -197,6 +197,26 @@ Three side entries:
   project's recipe names. It works for apps, libraries, packages, and repos
   with nothing versioned, where the PR is the release.
 
+One umbrella:
+
+- **Unattended: `/implement_plan_auto <plan>`.** Steps 4 and 5, then
+  shipping, as one run, for an approved plan:
+  - It implements, verifies (end to end included) and iterates until clean,
+    in bounded rounds.
+  - It opens the PR with every decision it took in the description, marks
+    it ready, and watches the checks and review comments until the PR is
+    green. It fixes failures, answers comments, and re-triggers flaky
+    checks as the CI policy allows.
+  - When green, it gives you a summary with each decision and its
+    reasoning, and keeps watching.
+  - It never asks about routine choices: it records each one as an `AD-n`
+    in the plan's Autonomous Decisions. A decision you or a reviewer reject
+    goes back through `/iterate_plan`, which replaces it, its tests and its
+    docs together.
+  - It stops to ask only for an approval, a credential, a destructive or
+    outward-facing action outside the PR, or a change to what the plan
+    delivers.
+
 ### Where documents live
 
 Seven directories under `thoughts/`. A directory is a *kind* of document, never
